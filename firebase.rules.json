@@ -1,0 +1,76 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "posts": {
+      ".read": "auth != null",
+      ".indexOn": ["criadoEm", "autorId"],
+      "$postId": {
+        ".write": "auth != null && (!data.exists() || data.child('autorId').val() === auth.uid || newData.child('autorId').val() === auth.uid)",
+        "likes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        },
+        "comentarios": {
+          "$comentarioId": {
+            ".write": "auth != null"
+          }
+        }
+      }
+    },
+    "stories": {
+      ".read": "auth != null",
+      ".indexOn": ["criadoEm"],
+      "$storyId": {
+        ".write": "auth != null && (!data.exists() || data.child('autorId').val() === auth.uid || newData.child('autorId').val() === auth.uid)"
+      }
+    },
+    "shorts": {
+      ".read": "auth != null",
+      ".indexOn": ["criadoEm"],
+      "$shortId": {
+        ".write": "auth != null && (!data.exists() || data.child('autorId').val() === auth.uid || newData.child('autorId').val() === auth.uid)",
+        "likes": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid"
+          }
+        }
+      }
+    },
+    "conversas": {
+      "$conversaId": {
+        ".read": "auth != null && data.child('participantes').child(auth.uid).exists()",
+        ".write": "auth != null && (!data.exists() || data.child('participantes').child(auth.uid).exists() || newData.child('participantes').child(auth.uid).exists())",
+        "mensagens": {
+          ".indexOn": ["criadoEm"]
+        }
+      }
+    },
+    "notificacoes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null"
+      }
+    },
+    "solicitacoes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$deUid": {
+          ".write": "auth != null && (auth.uid === $deUid || auth.uid === $uid)"
+        }
+      }
+    },
+    "live-chat": {
+      "geral": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["criadoEm"]
+      }
+    }
+  }
+}
